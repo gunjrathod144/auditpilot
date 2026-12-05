@@ -1,4 +1,5 @@
 """Shared helpers for the audit tools."""
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -10,7 +11,8 @@ FINANCE_HEAD = "E001"
 
 def read(name: str) -> pd.DataFrame:
     """Read data/<name>.csv with IDs kept as text."""
-    return pd.read_csv(DATA_DIR / f"{name}.csv",
+    folder = Path(os.environ.get("AUDIT_DATA_DIR") or DATA_DIR)
+    return pd.read_csv(folder / f"{name}.csv",
                        dtype={"account_code": str, "gstin": str, "pan": str})
 
 

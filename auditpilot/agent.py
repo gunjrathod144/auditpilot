@@ -1,8 +1,10 @@
-from google.adk.agents.llm_agent import Agent
+"""AuditPilot root agent. Workflow order is fixed in code."""
+from google.adk.agents import SequentialAgent
 
-root_agent = Agent(
-    model='gemini-3.8-flash',
-    name='root_agent',
-    description='A helpful assistant for user questions.',
-    instruction='Answer user questions to the best of your knowledge',
+from .agents.intake import intake_agent
+
+root_agent = SequentialAgent(
+    name="audit_lead",
+    description="Runs the audit steps in order, starting with intake.",
+    sub_agents=[intake_agent],
 )
