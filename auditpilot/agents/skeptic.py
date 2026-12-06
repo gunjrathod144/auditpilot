@@ -8,6 +8,7 @@ from google.adk.events import Event, EventActions
 from google.adk.tools import ToolContext
 from google.genai import types
 
+from ..callbacks import GUARDRAILS, guard_tool_result
 from ..tools.common import read
 from ..tools.verify_tools import verify_entry_ids
 from .intake import MODEL, stop_if_intake_failed
@@ -131,6 +132,8 @@ skeptic_agent = LlmAgent(
     instruction=INSTRUCTION,
     tools=[verify_entry_ids, record_review],
     before_agent_callback=prepare_round,
+    after_tool_callback=guard_tool_result,
+    **GUARDRAILS,
 )
 
 skeptic_loop = LoopAgent(

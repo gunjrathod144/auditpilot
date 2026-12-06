@@ -3,6 +3,7 @@ from google.adk.agents import LlmAgent
 from google.adk.agents.callback_context import CallbackContext
 from google.genai import types
 
+from ..callbacks import GUARDRAILS
 from ..schemas import MemoText
 from ..tools.report_tools import _facts, build_memo, check_prose
 from .intake import MODEL, stop_if_intake_failed
@@ -60,4 +61,5 @@ report_agent = LlmAgent(
     output_key="memo_text",
     before_agent_callback=skip_if_nothing_to_report,
     after_agent_callback=write_draft,
+    **GUARDRAILS,
 )

@@ -1,6 +1,7 @@
 """Policy agent: checks payments against the written policy, with citations."""
 from google.adk.agents import LlmAgent
 
+from ..callbacks import GUARDRAILS, guard_tool_result
 from ..tools import check_approval_limits, find_split_payments, retrieve_policy
 from .intake import MODEL, stop_if_intake_failed
 
@@ -24,4 +25,6 @@ policy_agent = LlmAgent(
     tools=[check_approval_limits, find_split_payments, retrieve_policy],
     output_key="policy_findings",
     before_agent_callback=stop_if_intake_failed,
+    after_tool_callback=guard_tool_result,
+    **GUARDRAILS,
 )

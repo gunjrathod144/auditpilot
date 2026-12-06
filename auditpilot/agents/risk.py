@@ -2,6 +2,7 @@
 from google.adk.agents import LlmAgent
 from google.adk.agents.callback_context import CallbackContext
 
+from ..callbacks import GUARDRAILS
 from ..schemas import RiskAssessment
 from ..tools.risk_tools import build_ranked_findings
 from .intake import MODEL, stop_if_intake_failed
@@ -64,4 +65,5 @@ risk_agent = LlmAgent(
     output_key="risk_assessment",
     before_agent_callback=stop_if_intake_failed,
     after_agent_callback=rank_in_code,
+    **GUARDRAILS,
 )

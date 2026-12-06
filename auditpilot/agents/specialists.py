@@ -1,6 +1,7 @@
 """Three specialist agents. Each one gets only its own tools."""
 from google.adk.agents import LlmAgent, ParallelAgent
 
+from ..callbacks import GUARDRAILS, guard_tool_result
 from ..tools import (benford_test, find_duplicates, find_split_payments,
                      find_weekend_round, ratio_table, vendor_bank_overlap)
 from .intake import MODEL, stop_if_intake_failed
@@ -19,6 +20,7 @@ def _specialist(name: str, description: str, focus: str, tools: list, key: str) 
         name=name, model=MODEL, description=description,
         instruction=f"You are the {focus} specialist of an audit team.\n{RULES}",
         tools=tools, output_key=key, before_agent_callback=stop_if_intake_failed,
+        after_tool_callback=guard_tool_result, **GUARDRAILS,
     )
 
 

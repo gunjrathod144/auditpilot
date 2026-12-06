@@ -2,18 +2,14 @@
 from typing import Any
 
 from google.adk.agents import LlmAgent
-from google.adk.models import Gemini
 from google.adk.agents.callback_context import CallbackContext
 from google.adk.tools import BaseTool, ToolContext
 from google.genai import types
 
+from ..callbacks import GUARDRAILS, guard_tool_result
 from ..tools import check_trial_balance, load_ledger
 
-MODEL = Gemini(
-    model="gemini-3.8-flash",
-    retry_options=types.HttpRetryOptions(attempts=6, initial_delay=2, max_delay=30,
-                                        http_status_codes=[503]),
-)
+MODEL = "gemini-3.8-flash"
 
 INSTRUCTION = """You are the intake agent of an audit team.
 Call load_ledger, then call check_trial_balance. Call both every time.
@@ -54,5 +50,6 @@ intake_agent = LlmAgent(
     tools=[load_ledger, check_trial_balance],
     output_key="data_profile",
     before_agent_callback=reset_status,
-    after_tool_callback=record_status,
+    after_tool_callback=[record_status, guard_tool_result],
+    **GUARDRAILS,
 )
