@@ -14,6 +14,11 @@ def data_dir() -> Path:
     return Path(os.environ.get("AUDIT_DATA_DIR") or DATA_DIR)
 
 
+def docs_dir() -> Path:
+    """Folder for the memo (AUDIT_DOCS_DIR overrides it)."""
+    return Path(os.environ.get("AUDIT_DOCS_DIR") or Path(__file__).resolve().parents[2] / "docs")
+
+
 def read(name: str) -> pd.DataFrame:
     """Read data/<name>.csv with IDs kept as text."""
     return pd.read_csv(data_dir() / f"{name}.csv",

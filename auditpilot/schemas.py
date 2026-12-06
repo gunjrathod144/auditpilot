@@ -47,3 +47,21 @@ class Finding(BaseModel):
     def score(self) -> int:
         """Likelihood x impact."""
         return self.likelihood * self.impact
+
+
+class Action(BaseModel):
+    """One recommended action, tied to a finding."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    finding_id: str = Field(description="id of a confirmed finding")
+    action: str = Field(description="What management should do. No new numbers.")
+
+
+class MemoText(BaseModel):
+    """The only parts of the memo the model writes. Tables and amounts come from code."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    executive_summary: str = Field(description="3-5 sentences. Use only numbers found in the findings.")
+    recommended_actions: list[Action]

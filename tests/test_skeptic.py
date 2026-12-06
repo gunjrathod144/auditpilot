@@ -46,7 +46,7 @@ def test_bad_reviews_are_refused() -> None:
 
 
 def test_wiring() -> None:
-    assert root_agent.sub_agents[-1] is skeptic_loop
+    assert root_agent.sub_agents[3] is skeptic_loop
     assert skeptic_loop.max_iterations == 3
     assert [t.__name__ for t in skeptic_agent.tools] == ["verify_entry_ids", "record_review"]
 
