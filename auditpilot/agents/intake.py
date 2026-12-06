@@ -10,8 +10,9 @@ from google.genai import types
 from ..tools import check_trial_balance, load_ledger
 
 MODEL = Gemini(
-    model="gemini-3.5-flash",
-    retry_options=types.HttpRetryOptions(attempts=6, initial_delay=2, max_delay=30),
+    model="gemini-3.8-flash",
+    retry_options=types.HttpRetryOptions(attempts=6, initial_delay=2, max_delay=30,
+                                        http_status_codes=[503]),
 )
 
 INSTRUCTION = """You are the intake agent of an audit team.

@@ -4,6 +4,7 @@ from google.adk.agents import LlmAgent, ParallelAgent
 from ..tools import (benford_test, find_duplicates, find_split_payments,
                      find_weekend_round, ratio_table, vendor_bank_overlap)
 from .intake import MODEL, stop_if_intake_failed
+from .policy import policy_agent
 
 RULES = """Run every tool you own, once each.
 Then list your findings. For each finding give the entry_ids and the tool numbers that support it.
@@ -37,5 +38,5 @@ ratio_agent = _specialist(
 specialists = ParallelAgent(
     name="specialists",
     description="Runs the three specialists at the same time.",
-    sub_agents=[anomaly_agent, vendor_agent, ratio_agent],
+    sub_agents=[anomaly_agent, vendor_agent, ratio_agent, policy_agent],
 )

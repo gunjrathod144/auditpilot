@@ -38,7 +38,7 @@ def test_ratio_table() -> None:
     assert len(tools.ratio_table()["stats"]["months"]) == 12
 
 
-@pytest.mark.parametrize("name", tools.__all__)
+@pytest.mark.parametrize("name", [n for n in tools.__all__ if n != "retrieve_policy"])
 def test_shape_and_repeatable(name: str) -> None:
     first = getattr(tools, name)()
     assert set(first) == {"test", "flagged_ids", "stats", "notes"}

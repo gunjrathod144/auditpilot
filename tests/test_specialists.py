@@ -23,6 +23,8 @@ def test_each_agent_has_only_its_tools() -> None:
                            "find_weekend_round"], "anomaly_findings"),
         "vendor_agent": (["vendor_bank_overlap"], "vendor_findings"),
         "ratio_agent": (["ratio_table"], "ratio_findings"),
+        "policy_agent": (["check_approval_limits", "find_split_payments", "retrieve_policy"],
+                         "policy_findings"),
     }
 
 

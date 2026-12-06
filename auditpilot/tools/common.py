@@ -9,10 +9,14 @@ LIMIT = 50_000
 FINANCE_HEAD = "E001"
 
 
+def data_dir() -> Path:
+    """Folder holding the CSV files (AUDIT_DATA_DIR overrides it)."""
+    return Path(os.environ.get("AUDIT_DATA_DIR") or DATA_DIR)
+
+
 def read(name: str) -> pd.DataFrame:
     """Read data/<name>.csv with IDs kept as text."""
-    folder = Path(os.environ.get("AUDIT_DATA_DIR") or DATA_DIR)
-    return pd.read_csv(folder / f"{name}.csv",
+    return pd.read_csv(data_dir() / f"{name}.csv",
                        dtype={"account_code": str, "gstin": str, "pan": str})
 
 
