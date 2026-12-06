@@ -44,12 +44,14 @@ def rank_in_code(callback_context: CallbackContext) -> None:
     """After the agent runs: validate, add amount and score in code, sort, save to state."""
     raw = callback_context.state.get("risk_assessment")
     try:
-        ranked = build_ranked_findings(raw)
+        ranked, rejected = build_ranked_findings(raw)
     except ValueError as error:
         callback_context.state["ranked_findings"] = []
+        callback_context.state["rejected_findings"] = []
         callback_context.state["risk_error"] = f"risk output invalid: {type(error).__name__}"
         return
     callback_context.state["ranked_findings"] = ranked
+    callback_context.state["rejected_findings"] = rejected
     callback_context.state["risk_error"] = ""
 
 

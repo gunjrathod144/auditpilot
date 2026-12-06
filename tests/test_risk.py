@@ -54,20 +54,24 @@ def test_ranking_amounts_and_order() -> None:
         item("HIGH", ["JE00002", "JE00003"], 5, 5),
         item("MID", ["JE00004"], 3, 4),
     ]}
-    ranked = build_ranked_findings(raw)
+    ranked, rejected = build_ranked_findings(raw)
+    assert rejected == []
     assert [f["id"] for f in ranked] == ["HIGH", "MID", "LOW"]
     assert [f["score"] for f in ranked] == sorted([f["score"] for f in ranked], reverse=True)
     assert ranked[0]["amount_at_risk_inr"] == pytest.approx(
         ledger["JE00002"] + ledger["JE00003"], abs=0.01)
 
 
-def test_unknown_entry_ids_are_dropped() -> None:
+def test_fake_ids_are_kept_for_the_skeptic_and_add_no_amount() -> None:
     raw = {"findings": [item("A", ["JE00001", "JE99999"], 3, 3),
-                        item("B", ["JE99998"], 5, 5)]}
-    ranked = build_ranked_findings(raw)
-    assert [f["id"] for f in ranked] == ["A"]
-    assert ranked[0]["entry_ids"] == ["JE00001"]
+                        item("B", ["JE99998"], 5, 5),
+                        item("C", [], 4, 4)]}
+    ranked, rejected = build_ranked_findings(raw)
+    by_id = {f["id"]: f for f in ranked}
+    assert by_id["A"]["entry_ids"] == ["JE00001", "JE99999"]
+    assert by_id["B"]["amount_at_risk_inr"] == 0
     assert all(f["entry_ids"] for f in ranked)
+    assert [r["id"] for r in rejected] == ["C"] and rejected[0]["reason"]
 
 
 def test_callback_writes_state_and_survives_bad_output() -> None:
@@ -80,7 +84,7 @@ def test_callback_writes_state_and_survives_bad_output() -> None:
 
 
 def test_agent_wired() -> None:
-    assert root_agent.sub_agents[-1] is risk_agent
+    assert root_agent.sub_agents[2] is risk_agent
     assert risk_agent.output_key == "risk_assessment"
     assert risk_agent.output_schema.__name__ == "RiskAssessment"
     assert not risk_agent.tools

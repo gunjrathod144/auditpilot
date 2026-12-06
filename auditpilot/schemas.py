@@ -39,7 +39,8 @@ class Finding(BaseModel):
     likelihood: int = Field(ge=1, le=5)
     impact: int = Field(ge=1, le=5)
     rationale: str
-    status: Literal["open", "confirmed", "dismissed"] = "open"
+    status: Literal["open", "confirmed", "needs_evidence", "dropped"] = "open"
+    status_reason: str = ""
 
     @computed_field  # type: ignore[prop-decorator]
     @property
