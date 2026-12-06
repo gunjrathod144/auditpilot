@@ -12,7 +12,7 @@ def _names(agent) -> list[str]:
 
 
 def test_order_and_parallel() -> None:
-    assert [a.name for a in root_agent.sub_agents] == ["intake_agent", "specialists"]
+    assert [a.name for a in root_agent.sub_agents] == ["intake_agent", "specialists", "risk_agent"]
     assert type(root_agent.sub_agents[1]).__name__ == "ParallelAgent"
 
 
