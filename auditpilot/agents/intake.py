@@ -11,10 +11,18 @@ from ..callbacks import GUARDRAILS, guard_tool_result
 from ..tools import check_trial_balance, load_ledger
 
 MODEL = Gemini(
-    model="gemini-3.7-flash",
+    model="gemini-3.5-flash",
     retry_options=types.HttpRetryOptions(
-        attempts=10, initial_delay=5, max_delay=60,
-        http_status_codes=[503],
+        attempts=10, initial_delay=20, max_delay=60,
+        http_status_codes=[429, 503],
+    ),
+)
+
+LITE_MODEL = Gemini(
+    model="gemini-3.5-flash-lite",
+    retry_options=types.HttpRetryOptions(
+        attempts=10, initial_delay=20, max_delay=60,
+        http_status_codes=[429, 503],
     ),
 )
 

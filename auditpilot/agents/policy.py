@@ -3,7 +3,7 @@ from google.adk.agents import LlmAgent
 
 from ..callbacks import GUARDRAILS, guard_tool_result
 from ..tools import check_approval_limits, find_split_payments, retrieve_policy
-from .intake import MODEL, stop_if_intake_failed
+from .intake import LITE_MODEL, stop_if_intake_failed
 
 INSTRUCTION = """You are the policy specialist of an audit team.
 Run check_approval_limits and find_split_payments once each.
@@ -19,7 +19,7 @@ Intake profile for context: {data_profile}"""
 
 policy_agent = LlmAgent(
     name="policy_agent",
-    model=MODEL,
+    model=LITE_MODEL,
     description="Checks payments against policy.md and cites the clause for each finding.",
     instruction=INSTRUCTION,
     tools=[check_approval_limits, find_split_payments, retrieve_policy],
