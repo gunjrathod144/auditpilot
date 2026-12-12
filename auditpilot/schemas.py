@@ -1,13 +1,11 @@
 """Pydantic shapes for findings. The model fills Assessment; code builds Finding."""
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import BaseModel, Field, computed_field
 
 
 class Assessment(BaseModel):
     """What the risk agent is allowed to write. No score, no amount: code adds those."""
-
-    model_config = ConfigDict(extra="forbid")
 
     id: str = Field(description="Short unique id, e.g. F01")
     category: str = Field(description="e.g. duplicate_payment, split_payment, vendor_risk, policy_breach")
@@ -21,8 +19,6 @@ class Assessment(BaseModel):
 
 class RiskAssessment(BaseModel):
     """The risk agent's whole output."""
-
-    model_config = ConfigDict(extra="forbid")
 
     findings: list[Assessment]
 
@@ -52,16 +48,12 @@ class Finding(BaseModel):
 class Action(BaseModel):
     """One recommended action, tied to a finding."""
 
-    model_config = ConfigDict(extra="forbid")
-
     finding_id: str = Field(description="id of a confirmed finding")
     action: str = Field(description="What management should do. No new numbers.")
 
 
 class MemoText(BaseModel):
     """The only parts of the memo the model writes. Tables and amounts come from code."""
-
-    model_config = ConfigDict(extra="forbid")
 
     executive_summary: str = Field(description="3-5 sentences. Use only numbers found in the findings.")
     recommended_actions: list[Action]

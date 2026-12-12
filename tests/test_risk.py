@@ -35,10 +35,11 @@ def test_ratings_must_be_1_to_5(field: str, value: int) -> None:
 
 
 def test_model_cannot_set_score_or_amount() -> None:
-    with pytest.raises(ValidationError):
-        Assessment(**item("F1", ["JE00001"], 3, 3), score=25)
-    with pytest.raises(ValidationError):
-        Assessment(**item("F1", ["JE00001"], 3, 3), amount_at_risk_inr=1)
+    """Gemini's schema has no score/amount fields; any extra value is ignored."""
+    a = Assessment(**item("F1", ["JE00001"], 3, 3), score=25, amount_at_risk_inr=1)
+    dumped = a.model_dump()
+    assert "score" not in dumped
+    assert "amount_at_risk_inr" not in dumped
 
 
 def test_finding_needs_an_entry_id() -> None:
