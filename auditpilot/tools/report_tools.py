@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ..schemas import MemoText
-from .common import docs_dir
+from .common import docs_dir, read
 from .ledger_tools import check_trial_balance, load_ledger
 
 MEMO_NAME = "audit_memo.md"
@@ -39,10 +39,34 @@ def _facts() -> dict:
             "no_tie": trial["flagged_ids"], "tb_status": trial["stats"]["status"]}
 
 
+def unique_total(confirmed: list[dict]) -> float:
+    """Total at risk with every ledger entry counted once, even if two findings share it."""
+    ids = {e for f in confirmed for e in f["entry_ids"]}
+    if not ids:
+        return 0.0
+    amounts = read("ledger").set_index("entry_id")["amount_inr"]
+    return round(float(amounts[[e for e in ids if e in amounts.index]].sum()), 2)
+
+
+def overlap_note(confirmed: list[dict]) -> str:
+    """One line naming findings that share entries, so a reader knows why the total is lower."""
+    seen: dict[str, str] = {}
+    pairs = []
+    for f in confirmed:
+        for e in f["entry_ids"]:
+            if e in seen and seen[e] != f["id"] and (seen[e], f["id"]) not in pairs:
+                pairs.append((seen[e], f["id"]))
+            seen.setdefault(e, f["id"])
+    if not pairs:
+        return ""
+    names = ", ".join(f"{a} and {b}" for a, b in pairs)
+    return f"Note: {names} share ledger entries. The total counts each entry once."
+
+
 def allowed_numbers(confirmed: list[dict], appendix: list[dict], facts: dict) -> set[float]:
     """Every number the memo prose may use: values from state and tool outputs only."""
     allowed = {float(facts["rows"]), facts["total"], abs(facts["gap"]), float(len(confirmed)),
-               float(len(appendix)), sum(f["amount_at_risk_inr"] for f in confirmed)}
+               float(len(appendix)), unique_total(confirmed)}
     allowed |= {float(i) for i in range(1, len(confirmed) + 1)}
     allowed |= numbers_in(f"{facts['first']} {facts['last']}")
     for f in confirmed:
@@ -95,7 +119,7 @@ def fallback_summary(confirmed: list[dict]) -> str:
     if not confirmed:
         return "No findings were confirmed by the skeptic review."
     top = confirmed[0]
-    total = sum(f["amount_at_risk_inr"] for f in confirmed)
+    total = unique_total(confirmed)
     return (f"{len(confirmed)} findings were confirmed, with {money(total)} at risk in total. "
             f"The highest ranked is {top['title']} (score {top['score']}).")
 
@@ -104,7 +128,8 @@ def render_memo(status: str, confirmed: list[dict], appendix: list[dict], summar
                 actions: list[str], warnings: list[str], comments: list[str],
                 signoff: dict | None, facts: dict) -> str:
     """Write the memo text. Status is DRAFT until a human approves."""
-    total = sum(f["amount_at_risk_inr"] for f in confirmed)
+    total = unique_total(confirmed)
+    note = overlap_note(confirmed)
     out = [f"# Audit Memo\n\n**Status: {status}**\n",
            "## 1. Scope and data\n",
            f"- Ledger rows: {facts['rows']}; period {facts['first']} to {facts['last']}",
@@ -112,7 +137,8 @@ def render_memo(status: str, confirmed: list[dict], appendix: list[dict], summar
            f"- Trial balance gap: {money(facts['gap'])} ({facts['tb_status']})"
            + (f"; accounts that do not tie: {', '.join(facts['no_tie'])}" if facts["no_tie"] else ""),
            "\n## 2. Executive summary\n", summary,
-           f"\nTotal amount at risk in confirmed findings: {money(total)}.",
+           f"\nTotal amount at risk in confirmed findings: {money(total)}."
+           + (f" {note}" if note else ""),
            "\n## 3. Ranked findings\n",
            "| Rank | ID | Finding | Score (L x I) | Amount at risk |", "|---|---|---|---|---|"]
     for rank, f in enumerate(confirmed, 1):

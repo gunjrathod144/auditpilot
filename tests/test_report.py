@@ -170,3 +170,16 @@ def test_gate_stops_pipeline_from_rerunning(state, tmp_path) -> None:
 
     done = asyncio.run(go("approve"))
     assert done["memo_status"] == "FINAL" and not done.get("pipeline_ran")
+
+
+def test_total_counts_shared_entries_once() -> None:
+    from auditpilot.tools.common import read
+    from auditpilot.tools.report_tools import overlap_note, unique_total
+    ledger = read("ledger")
+    a, b = ledger["entry_id"].iloc[0], ledger["entry_id"].iloc[1]
+    amount = {r.entry_id: r.amount_inr for r in ledger.itertuples()}
+    first = {"id": "F04", "entry_ids": [a, b], "amount_at_risk_inr": amount[a] + amount[b]}
+    second = {"id": "F05", "entry_ids": [a, b], "amount_at_risk_inr": amount[a] + amount[b]}
+    assert unique_total([first, second]) == round(amount[a] + amount[b], 2)
+    assert "F04 and F05" in overlap_note([first, second])
+    assert overlap_note([first]) == ""
