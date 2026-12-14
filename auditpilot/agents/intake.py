@@ -1,4 +1,5 @@
 """Intake agent: validate and reconcile the books before anything else."""
+import os
 from typing import Any
 
 from google.adk.agents import LlmAgent
@@ -11,7 +12,7 @@ from ..callbacks import GUARDRAILS, guard_tool_result
 from ..tools import check_trial_balance, load_ledger
 
 MODEL = Gemini(
-    model="gemini-3.5-flash",
+    model=os.getenv("MODEL_NAME", "gemini-3.5-flash"),
     retry_options=types.HttpRetryOptions(
         attempts=10, initial_delay=20, max_delay=60,
         http_status_codes=[429, 503],
@@ -19,7 +20,7 @@ MODEL = Gemini(
 )
 
 LITE_MODEL = Gemini(
-    model="gemini-3.5-flash-lite",
+    model=os.getenv("LITE_MODEL_NAME", "gemini-3.5-flash-lite"),
     retry_options=types.HttpRetryOptions(
         attempts=10, initial_delay=20, max_delay=60,
         http_status_codes=[429, 503],
