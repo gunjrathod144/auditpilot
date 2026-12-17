@@ -110,3 +110,18 @@ pipeline 3 times and needs a lot of Gemini quota (about 25 calls per run).
 
 ## Part 2
 Part 2 hosts this exact repo on AWS.
+
+## Architecture
+
+![Agents](docs/architecture_agents.png)
+
+![CI/CD pipeline](docs/architecture_pipeline.png)
+
+## Live deployment (AWS)
+
+Deployed on one EC2 server with Jenkins, Docker and Amazon ECR. A push to main runs
+checkout, build, 77 offline tests, push to ECR and deploy. A sample memo from the live
+run is in docs/audit_memo.md (synthetic data, approved by a human reviewer).
+
+Known limitation: the skeptic agent checks that entry IDs exist, not that every claim
+is fully supported by the evidence.
