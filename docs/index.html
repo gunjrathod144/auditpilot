@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuditPilot</title>
+<style>
+:root{
+  --bg:#f8fafc; --surface:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0;
+  --accent:#4f46e5; --accent-ink:#ffffff; --good:#047857; --warn:#b45309;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1220; --surface:#111a2e; --ink:#f1f5f9; --muted:#94a3b8; --line:#1e2a44;
+    --accent:#818cf8; --accent-ink:#0b1220; --good:#34d399; --warn:#fbbf24;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1220; --surface:#111a2e; --ink:#f1f5f9; --muted:#94a3b8; --line:#1e2a44;
+  --accent:#818cf8; --accent-ink:#0b1220; --good:#34d399; --warn:#fbbf24;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font-weight:700;letter-spacing:-.01em}
+.logo span{color:var(--accent)}
+.nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px}
+.nav a:hover{color:var(--ink)}
+.hero{padding:56px 0 40px}
+.eyebrow{display:inline-block;font-size:13px;color:var(--accent);border:1px solid var(--line);background:var(--surface);padding:4px 12px;border-radius:999px;margin-bottom:20px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-.03em;margin:0 0 18px;max-width:16ch}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:60ch;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{color:var(--ink);background:var(--surface)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:12px 0 8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat b{display:block;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+section{padding:44px 0}
+h2{font-size:clamp(24px,3.4vw,34px);letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 26px;max-width:62ch}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.steps .card{counter-increment:s;position:relative}
+.steps .card::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;margin-bottom:10px}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:12px 18px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tag.good{color:var(--good)} .tag.warn{color:var(--warn)}
+ul.clean{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:15px}
+ul.clean li{margin:4px 0}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .steps,.two{grid-template-columns:1fr}
+  .hero{padding-top:28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <div class="logo">Audit<span>Pilot</span></div>
+    <nav><a href="#how">How it works</a><a href="#ship">Shipping</a><a href="#lessons">Lessons</a></nav>
+  </header>
+
+  <div class="hero">
+    <span class="eyebrow">Google ADK · Gemini · Jenkins · Docker · AWS</span>
+    <h1>An AI audit copilot that <em>shows its work</em>.</h1>
+    <p class="lead">Six cooperating agents review a company's ledger, challenge their own findings, and draft an audit memo. Nothing becomes final until a human signs it off.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/gunjrathod144/auditpilot">View the code</a>
+      <a class="btn ghost" href="#how">See how it works</a>
+    </div>
+  </div>
+
+  <div class="stats" aria-label="Project at a glance">
+    <div class="stat"><b>6</b><span>agents, 4 in parallel</span></div>
+    <div class="stat"><b>77</b><span>offline tests, mocked LLMs</span></div>
+    <div class="stat"><b>5</b><span>CI/CD stages, one push</span></div>
+    <div class="stat"><b>Rs 14.3 L</b><span>flagged on synthetic data</span></div>
+  </div>
+
+  <section id="how">
+    <h2>How an audit runs</h2>
+    <p class="sub">Each agent has one job. Numbers come from code and tools, never from the model's imagination.</p>
+    <div class="steps">
+      <div class="card"><h3>Intake</h3><p>Loads ledger, vendors and employees, then checks that the trial balance ties out.</p></div>
+      <div class="card"><h3>Specialists</h3><p>Anomaly, policy, vendor and ratio agents run in parallel and cite entry IDs as evidence.</p></div>
+      <div class="card"><h3>Risk scoring</h3><p>Likelihood times impact is computed in code, so the model cannot inflate a score or an amount.</p></div>
+      <div class="card"><h3>Skeptic loop</h3><p>A second agent tries to knock down every finding. Unsupported ones are dropped or marked needs evidence.</p></div>
+      <div class="card"><h3>Memo</h3><p>The report agent writes a DRAFT memo using only values found in state and tool outputs.</p></div>
+      <div class="card"><h3>Human sign-off</h3><p>Only a person can approve, request changes or reject. Every step lands in a hash-chained audit trail.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <figure>
+      <img src="architecture_agents.png" alt="Agent architecture: intake, four parallel specialists, risk, skeptic loop, report, human sign-off">
+      <figcaption>Agent architecture. Dashed boxes are agent groups that run together or loop.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ship">
+    <h2>One push, then live on AWS</h2>
+    <p class="sub">Jenkins, Docker and ECR all run on a single EC2 server. No SSH port is open; access goes through Session Manager.</p>
+    <figure>
+      <img src="architecture_pipeline.png" alt="CI/CD pipeline: GitHub to Jenkins stages checkout, build, test, push to ECR, deploy on EC2">
+      <figcaption>Tests gate the push: if any of the 77 tests fail, nothing reaches the registry.</figcaption>
+    </figure>
+  </section>
+
+  <section id="lessons">
+    <h2>What went wrong, and what I did about it</h2>
+    <p class="sub">The agents were the easy half. Making them reliable was the real work.</p>
+    <div class="two">
+      <div class="card"><span class="tag warn">Free-tier limits</span><h3>429 and 503 errors</h3>
+        <p>Daily and per-minute quotas stopped live runs. Fix: spread agents across two models and retry with backoff.</p></div>
+      <div class="card"><span class="tag warn">API rejected a schema</span><h3>Worked locally, failed live</h3>
+        <p>A strict pydantic setting was refused by the Gemini API. Fix: remove it and keep validation in code.</p></div>
+      <div class="card"><span class="tag warn">My own bug</span><h3>Double-counted entries</h3>
+        <p>Two findings shared the same ledger entries, so the total was inflated. Fix: count each entry once, with a test so it cannot return.</p></div>
+      <div class="card"><span class="tag good">Deploy race</span><h3>Health check too early</h3>
+        <p>Build 1 failed because curl ran before the app was ready. Fix: retry on all errors. Build 2 passed.</p></div>
+    </div>
+    <ul class="clean">
+      <li>Known limitation: the skeptic checks that entry IDs exist, not that every claim is fully supported.</li>
+      <li>All data is synthetic. No real company records are used.</li>
+    </ul>
+  </section>
+
+  <footer>
+    AuditPilot · built step by step as a learning project · <a style="color:var(--accent)" href="https://github.com/gunjrathod144/auditpilot">github.com/gunjrathod144/auditpilot</a>
+  </footer>
+</div>
+</body>
+</html>
