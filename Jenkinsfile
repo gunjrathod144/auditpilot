@@ -32,7 +32,7 @@ pipeline {
             docker rm -f auditpilot || true
             docker run -d --name auditpilot --restart unless-stopped -p 80:8080 \
               -e GOOGLE_API_KEY="$GKEY" -e GOOGLE_GENAI_USE_VERTEXAI=FALSE $IMAGE:$BUILD_NUMBER
-            curl -fs --retry 10 --retry-connrefused --retry-delay 3 http://localhost/health
+            curl -fs --retry 15 --retry-all-errors --retry-delay 4 http://localhost/health
           '''
         }
       }
